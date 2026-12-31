@@ -1,0 +1,6 @@
+.DS_Store
+.playwright-mcp/
+media/
+assets/**/.claude/
+.comments/
+__pycache__/
