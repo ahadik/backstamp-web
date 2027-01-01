@@ -74,14 +74,17 @@
     function measure() {
       const sr = stage.getBoundingClientRect();
       geo = prints.map(p => {
-        p.style.transform = ''; p.style.width = ''; p.style.height = '';
+        p.style.cssText = p.dataset.base || (p.dataset.base = p.getAttribute('style') || '');
         if (getComputedStyle(p).display === 'none') return null;
         const slot = $(`.slot[data-slot="${p.dataset.slot}"]`, hero);
         if (!slot || !slot.offsetWidth) return null;
         const s = slot.getBoundingClientRect();
         const cs = getComputedStyle(p);
+        const w = p.offsetWidth, h = p.offsetHeight, bw = parseFloat(cs.getPropertyValue('--bw')) || 0;
+        /* final scale: the picture inside the white border just covers its slot */
+        const S = Math.max(s.width / (w - 2 * bw), s.height / (h - 2 * bw));
         return {
-          w: p.offsetWidth, h: p.offsetHeight, cx: p.offsetLeft, cy: p.offsetTop,
+          w, h, bw, S, ix: (w - s.width / S) / 2, iy: (h - s.height / S) / 2, cx: p.offsetLeft, cy: p.offsetTop,
           r: parseFloat(cs.getPropertyValue(window.matchMedia('(max-width: 760px)').matches ? '--mr' : '--r')) || 0,
           sx: s.left - sr.left + s.width / 2, sy: s.top - sr.top + s.height / 2, sw: s.width, sh: s.height
         };
@@ -103,11 +106,19 @@
         if (!g) return;
         const ti = ease(clamp(t * 1.3 - (i / n) * 0.3));
         el.style.setProperty('--ti', ti.toFixed(3));
-        if (ti === 0) { el.style.transform = ''; el.style.width = ''; el.style.height = ''; return; }
-        el.style.width = lerp(g.w, g.sw, ti) + 'px';
-        el.style.height = lerp(g.h, g.sh, ti) + 'px';
-        el.style.transform =
-          `translate(-50%, -50%) translate(${(g.sx - g.cx) * ti}px, ${(g.sy - g.cy) * ti}px) rotate(${g.r * (1 - ti)}deg)`;
+        if (ti === 0) { el.style.cssText = el.dataset.base; return; }
+        /* move, turn and scale the whole print (compositor only), and crop it to the slot's shape */
+        const sc = lerp(1, g.S, ti), fx = g.ix * ti, fy = g.iy * ti, b = g.bw * (1 - ti);
+        const st = el.style;
+        st.setProperty('--fx', fx.toFixed(2) + 'px');
+        st.setProperty('--fy', fy.toFixed(2) + 'px');
+        st.setProperty('--cx', Math.max(0, fx + b - g.bw).toFixed(2) + 'px');
+        st.setProperty('--cy', Math.max(0, fy + b - g.bw).toFixed(2) + 'px');
+        st.setProperty('--rad', lerp(10, 7 / g.S, ti).toFixed(2) + 'px');
+        st.setProperty('--irad', lerp(4, 7 / g.S, ti).toFixed(2) + 'px');
+        st.setProperty('--inv', (1 / sc).toFixed(4));
+        st.transform =
+          `translate(-50%, -50%) translate(${(g.sx - g.cx) * ti}px, ${(g.sy - g.cy) * ti}px) rotate(${g.r * (1 - ti)}deg) scale(${sc.toFixed(4)})`;
       });
     }
 
@@ -257,12 +268,17 @@
         const u = h.$('[data-b=none] .thumb');
         await h.wait(800);
         await h.to(u);
-        const gap = { x: (h.rel(left, 1, 0.5).x + h.rel(right, 0, 0.5).x) / 2, y: h.rel(left, 0.5, 0.6).y };
+        /* on narrow screens the row wraps between the two photos: then the gap is at the start of the next row */
+        const wrapped = left.offsetTop !== right.offsetTop;
+        const mark = wrapped ? right : left;
+        const gap = wrapped
+          ? { x: h.rel(right, 0, 0.5).x, y: h.rel(right, 0.5, 0.6).y }
+          : { x: (h.rel(left, 1, 0.5).x + h.rel(right, 0, 0.5).x) / 2, y: h.rel(left, 0.5, 0.6).y };
         const d = h.drag([u], gap);
-        await h.wait(450); left.classList.add('is-gap');
+        await h.wait(450); mark.classList.add('is-gap'); mark.classList.toggle('is-gap--before', wrapped);
         await d; await h.wait(350);
         h.up();
-        await h.flip(h.$$('.thumb'), () => { left.classList.remove('is-gap'); left.after(u); stampThumb(u, '7:20 PM'); counts(h.stage, 6, 0); });
+        await h.flip(h.$$('.thumb'), () => { mark.classList.remove('is-gap', 'is-gap--before'); left.after(u); stampThumb(u, '7:20 PM'); counts(h.stage, 6, 0); });
         const badge = $('.thumb__badge', u);
         for (const m of [1164, 1168, 1172, 1176]) { badge.textContent = toClock(m); await h.wait(120); }
         setField(h.stage, 'time', '7:36 PM');

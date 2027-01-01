@@ -163,21 +163,22 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%);
   width: clamp(120px, min(18.3vw, 27vh), 264px); aspect-ratio: 3 / 2;
   transform: translate(-50%, -50%) rotate(var(--r));
-  border: calc(6px * (1 - var(--ti))) solid #fff;
-  border-radius: calc(10px - 3px * var(--ti));
-  background: #fff; box-shadow: var(--shadow-print);
-  overflow: hidden; will-change: transform;
+  --bw: 6px; --fx: 0px; --fy: 0px; --cx: 0px; --cy: 0px; --rad: 10px; --irad: 4px; --inv: 1;
+  will-change: transform;
 }
+/* The box never changes size while it animates: the script only moves and scales it, and crops it
+   with these variables. Resizing the image itself every frame makes browsers re-scale it and flicker. */
+.print::before { content: ""; position: absolute; inset: var(--fy) var(--fx); border-radius: var(--rad); background: #fff; box-shadow: var(--shadow-print); }
 .print--p { width: clamp(84px, min(12.6vw, 18.6vh), 182px); aspect-ratio: 2 / 3; }
-.print img { width: 100%; height: 100%; object-fit: cover; }
+.print img { position: absolute; left: var(--bw); top: var(--bw); width: calc(100% - 2 * var(--bw)); height: calc(100% - 2 * var(--bw)); object-fit: cover; clip-path: inset(var(--cy) var(--cx) round var(--irad)); }
 .print__tag, .thumb__badge {
   position: absolute; left: 6px; bottom: 6px;
   font: 500 .6875rem/1 var(--mono); color: #fff; white-space: nowrap;
   background: rgb(19 26 22 / .72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   padding: 4px 6px; border-radius: 5px;
 }
-.print__tag { opacity: calc((var(--ti) - .8) * 5); }
-.slot .print__tag { opacity: 1; }
+.print__tag { left: calc(var(--fx) + 6px * var(--inv)); bottom: calc(var(--fy) + 6px * var(--inv)); transform: scale(var(--inv)); transform-origin: 0 100%; opacity: calc((var(--ti) - .8) * 5); -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(19 26 22 / .8); }
+.slot .print__tag { left: 6px; bottom: 6px; transform: none; opacity: 1; }
 .motion .slot .print__tag { display: none; }
 
 .hero__order { position: relative; z-index: 1; padding: clamp(48px, 8vw, 96px) 0 clamp(56px, 8vw, 110px); display: grid; justify-items: center; gap: clamp(24px, 4vh, 44px); }
@@ -206,7 +207,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (max-height: 760px) and (min-width: 900px) { .motion .hero__lede { font-size: 1.125rem; } .motion .hero__subtitle { font-size: 2rem; } }
 
 @media (max-width: 760px) {
-  .print { display: none; left: calc(var(--mx) * 1%); top: calc(var(--my) * 1%); width: 38vw; transform: translate(-50%, -50%) rotate(var(--mr)); border-width: calc(4px * (1 - var(--ti))); }
+  .print { display: none; left: calc(var(--mx) * 1%); top: calc(var(--my) * 1%); width: 38vw; transform: translate(-50%, -50%) rotate(var(--mr)); --bw: 4px; }
   .print--p { width: 27vw; }
   .print[style*="--mx"] { display: block; }
   .hero__title { letter-spacing: -.04em; font-size: clamp(2.3rem, 11vw, 4rem); }
@@ -385,6 +386,7 @@ html:not(.motion) .demo__ctl { display: none; }
 .thumb.is-selected::after { opacity: 1; }
 .thumb.is-drop::after { opacity: 1; border-color: var(--in-400); box-shadow: 0 0 0 4px color-mix(in srgb, var(--in-300) 45%, transparent); }
 .thumb.is-gap::before { content: ""; position: absolute; top: -2px; bottom: -2px; right: calc(clamp(6px, 1vw, 12px) / -2 - 2px); width: 4px; border-radius: 4px; background: var(--in-400); box-shadow: 0 0 0 4px color-mix(in srgb, var(--in-300) 45%, transparent); }
+.thumb.is-gap--before::before { right: auto; left: calc(clamp(6px, 1vw, 12px) / -2 - 2px); }
 .thumb.is-drag { z-index: 5; box-shadow: 0 18px 30px -8px rgb(19 26 22 / .5); }
 .thumb__check { position: absolute; left: 5px; top: 5px; width: 16px; height: 16px; border-radius: 50%; background: var(--bp-300); border: 1.5px solid #fff; opacity: 0; transform: scale(.4); transition: opacity .2s, transform .3s var(--ease); }
 .thumb__check::after { content: ""; position: absolute; left: 4.5px; top: 2px; width: 4px; height: 7px; border: solid #fff; border-width: 0 1.6px 1.6px 0; transform: rotate(40deg); }
@@ -575,7 +577,14 @@ img.tile { filter: drop-shadow(0 12px 16px rgb(19 26 22 / .3)); border-radius: 0
 .footer nav a:hover { color: #fff; }
 .footer__note { margin-left: auto; font-family: var(--mono); font-size: .8125rem; }
 @media (max-width: 640px) { .footer__note { margin-left: 0; } .footer nav a { padding-block: 10px; } }
-@media (max-width: 720px) { .btn--sm { min-height: 44px; } .filter { min-height: 40px; } }
+@media (max-width: 720px) {
+  .btn--sm { min-height: 44px; }
+  /* compact filter pills; the row gap keeps neighbouring tap targets apart */
+  .filters { gap: 8px 6px; }
+  .filter { gap: 6px; padding: 6px 10px; min-height: 30px; font-size: .6875rem; }
+  /* the selection ring sits inside the photo, so rings of neighbouring photos never touch */
+  .thumb::after { inset: 0; border-radius: inherit; border-width: 2.5px; }
+}
 
 /* ── Reveal on scroll ─────────────────────────────── */
 .motion [data-reveal] { opacity: 0; transform: translateY(22px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
