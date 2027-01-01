@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Backstamp — Date, time and GPS metadata editor for film scans on Mac</title>
+<meta name="description" content="Backstamp is a free Mac app that batch-edits photo metadata: set EXIF capture dates, times, timezones and GPS locations, and record camera and film stock, for film scans and digital photos.">
+<link rel="canonical" href="https://backstamp.app/">
+<meta name="theme-color" content="#EBEFED">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Backstamp">
+<meta property="og:title" content="Backstamp — Bring order to your photos">
+<meta property="og:description" content="A free Mac app for bulk-editing photo metadata. Date, time, location, camera and film stock for film scans and digital photos.">
+<meta property="og:url" content="https://backstamp.app/">
+<meta property="og:image" content="https://backstamp.app/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Backstamp window with photos sorted into dated groups">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Backstamp — Bring order to your photos">
+<meta name="twitter:description" content="A free Mac app for bulk-editing photo metadata. Date, time, location, camera and film stock for film scans and digital photos.">
+<meta name="twitter:image" content="https://backstamp.app/assets/img/og.jpg">
+
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/icon-32.png">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="preload" href="assets/fonts/work-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/styles.css">
+<script>
+  (function (d) {
+    d.classList.add('js');
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
+  })(document.documentElement);
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Backstamp",
+  "operatingSystem": "macOS 15 or later",
+  "applicationCategory": "MultimediaApplication",
+  "description": "A native macOS app for bulk-editing photo metadata: EXIF capture date and time, timezone, GPS location, camera, lens and film stock.",
+  "url": "https://backstamp.app/",
+  "image": "https://backstamp.app/assets/img/og.jpg",
+  "downloadUrl": "https://github.com/ahadik/backstamp/releases/latest",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-5.9 6.5-11a6.5 6.5 0 1 0-13 0c0 5.1 6.5 11 6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></g></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3.2L8.7 6h6.6l1.5 2.5H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.3" r="3.3"/></g></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 5v14M16.5 5v14M3 9.7h4.5M3 14.3h4.5M16.5 9.7H21M16.5 14.3H21"/></g></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5a1.5 1.5 0 0 1 1.5-1.5h4.3l2 2.2h8.7A1.5 1.5 0 0 1 21 9.7v7.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="M4 11a7 7 0 0 1 12.5-4.3L19 9M19 4.5V9h-4.5M20 13a7 7 0 0 1-12.5 4.3L5 15m0 4.5V15h4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.3 2.9 7.6 7 9 4.1-1.4 7-4.7 7-9V6Zm-3 8.7 2.2 2.2 4-4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17v3h3l5.2-5.2a4 4 0 0 0 5.3-5.3L15 12l-3-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M4 4l16 16"/></g></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m0 0-5-5m5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1-.02-1.96-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></symbol>
+  <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M5 3.2 5.6 19l4.1-3.6 2.6 5.8 2.6-1.1-2.6-5.8 5.5-.3Z" fill="#131A16" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="#top" aria-label="Backstamp home">
+      <img src="assets/img/icon-64.png" width="32" height="32" alt="">
+      <span>Backstamp</span>
+    </a>
+    <a class="btn btn--primary btn--sm" data-download href="https://github.com/ahadik/backstamp/releases/latest">
+      <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+      <span>Download</span>
+    </a>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ───────────── Hero: chaos → order ───────────── -->
+<section class="hero" id="top" data-hero>
+  <div class="hero__stage">
+
+    <div class="hero__chaos">
+      <div class="hero__copy hero__copy--a">
+        <h1 class="hero__title"><span>Your photos are</span> <span>out of control</span></h1>
+        <p class="hero__desc">Backstamp is how you manage them.</p>
+        <div class="hero__cta">
+          <a class="btn btn--primary btn--lg" data-download href="https://github.com/ahadik/backstamp/releases/latest">
+            <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+            <span>Download for macOS</span>
+          </a>
+          <p class="meta">Free · macOS 15+ · Apple Silicon<span data-version></span></p>
+          <button class="textlink" type="button" data-share hidden>On your phone? Send this to your Mac</button>
+        </div>
+      </div>
+
+      <ul class="prints" aria-hidden="true">
+        <li class="print print--l" data-slot="6" style="--x:10.5;--y:20;--r:-12deg;--mx:18;--my:87;--mr:8deg"><img src="assets/img/photos/digital-1897-540.webp" srcset="assets/img/photos/digital-1897-540.webp 540w, assets/img/photos/digital-1897.webp 960w" sizes="(max-width: 760px) 38vw, 264px" width="960" height="640" alt="" fetchpriority="high"><span class="print__tag">8:05 AM</span></li>
+        <li class="print print--l" data-slot="9" style="--x:67.5;--y:15;--r:19deg"><img src="assets/img/photos/digital-2396-540.webp" srcset="assets/img/photos/digital-2396-540.webp 540w, assets/img/photos/digital-2396.webp 960w" sizes="(max-width: 760px) 38vw, 264px" width="960" height="640" alt="" loading="lazy"><span class="print__tag">3:22 PM</span></li>
+        <li class="print print--p" data-slot="8" style="--x:29.5;--y:14;--r:-7deg;--mx:86;--my:84;--mr:12deg"><img src="assets/img/photos/film-40-540.webp" srcset="assets/img/photos/film-40-540.webp 540w, assets/img/photos/film-40.webp 960w" sizes="(max-width: 760px) 38vw, 264px" width="678" height="960" alt=""><span class="print__tag">1:10 PM</span></li>
+        <li class="print print--l" data-slot="11" style="--x:96;--y:40;--r:-23deg"><img src="assets/img/photos/film-42-540.webp" srcset="assets/img/photos/film-42-540.webp 540w, assets/img/photos/film-42.webp 960w" sizes="(max-width: 760px) 38vw, 264px" width="960" height="676" alt="" loading="lazy"><span class="print__tag">5:48 PM</span></li>
+        <li class="print print--l" data-slot="0" style="--x:6;--y:57;--r:-30deg;--mx:19;--my:21;--mr:-9deg"><img src="assets/img/photos/film-255-540.webp" srcset="assets/img/photos/film-255-540.webp 540w, assets/img/photos/film-255.webp 960w" sizes="(max-width: 760px) 38vw, 264px" width="960" height="652" alt=""><span class="print__tag">9:12 AM</span></li>
+        <li class="print print--p" data-slot="2" style="--x:87;--y:23;--r:13deg;--mx:50;--my:19;--mr:4deg"><img src="assets/img/photos/film-258-540.webp" srcset="assets/img/photos/film-258-540.webp 540w, assets/img/photos/film-258.webp 960w" sizes="(max-width: 760px) 38vw, 264px" width="652" height="960" alt=""><span class="print__tag">11:40 AM</span></li>
+        <li class="print print--l" data-slot="3" style="--x:50;--y:96;--r:-16deg"><img src="assets/img/photos/film-263-540.webp" srcset="assets/img/photos/film-263-540.webp 540w, assets/img/photos/film-263.webp 960w" sizes="(max-width: 760px) 38vw, 264px" width="960" height="654" alt="" loading="lazy"><span class="print__tag">1:30 PM</span></li>
+        <li class="print print--p" data-slot="10" style="--x:91;--y:74;--r:17deg"><img src="assets/img/photos/film-300-540.webp" srcset="assets/img/photos/film-300-540.webp 540w, assets/img/photos/film-300.webp 960w" sizes="(max-width: 760px) 38vw, 264px" width="656" height="960" alt="" loading="lazy"><span class="print__tag">4:15 PM</span></li>
+        <li class="print print--p" data-slot="5" style="--x:14.5;--y:90;--r:5.5deg"><img src="assets/img/photos/film-317-540.webp" srcset="assets/img/photos/film-317-540.webp 540w, assets/img/photos/film-317.webp 960w" sizes="(max-width: 760px) 38vw, 264px" width="654" height="960" alt="" loading="lazy"><span class="print__tag">7:20 PM</span></li>
+        <li class="print print--l" data-slot="7" style="--x:31.5;--y:92;--r:5.5deg;--mx:52;--my:92;--mr:-6deg"><img src="assets/img/photos/film-334-540.webp" srcset="assets/img/photos/film-334-540.webp 540w, assets/img/photos/film-334.webp 960w" sizes="(max-width: 760px) 38vw, 264px" width="960" height="658" alt=""><span class="print__tag">10:30 AM</span></li>
+        <li class="print print--l" data-slot="1" style="--x:70.5;--y:93;--r:27deg;--mx:81;--my:25;--mr:11deg"><img src="assets/img/photos/film-363-540.webp" srcset="assets/img/photos/film-363-540.webp 540w, assets/img/photos/film-363.webp 960w" sizes="(max-width: 760px) 38vw, 264px" width="960" height="654" alt=""><span class="print__tag">10:02 AM</span></li>
+        <li class="print print--l" data-slot="4" style="--x:48;--y:11;--r:-18deg"><img src="assets/img/photos/film-367-540.webp" srcset="assets/img/photos/film-367-540.webp 540w, assets/img/photos/film-367.webp 960w" sizes="(max-width: 760px) 38vw, 264px" width="960" height="654" alt="" loading="lazy"><span class="print__tag">6:48 PM</span></li>
+      </ul>
+    </div>
+
+    <div class="hero__order">
+      <div class="hero__copy hero__copy--b">
+        <h2 class="hero__subtitle">Film comes with no metadata. <span>Digital lacks more than you think.</span></h2>
+        <p class="hero__lede"><strong>Backstamp</strong> is a free Mac app that batch-sets dates, locations and film details on your film scans and digital photos.</p>
+        <a class="btn btn--primary" data-download href="https://github.com/ahadik/backstamp/releases/latest">
+          <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+          <span>Download for macOS</span>
+        </a>
+      </div>
+
+      <div class="win hero__window" role="img" aria-label="The Backstamp window: photos sorted into date blocks, each with a capture time, beside an inspector for date, camera and location.">
+        <div class="win__bar">
+          <span class="win__lights"><i></i><i></i><i></i></span>
+          <span class="pill">Import Photos</span>
+          <span class="pill pill--quiet">Remove Selected</span>
+          <span class="win__spacer"></span>
+          <span class="pill pill--select">US Pacific</span>
+        </div>
+        <div class="win__split">
+          <div class="win__main">
+            <div class="dateblock">
+              <div class="dateblock__head"><b>Sunday, March 15, 2026</b><span><i class="n-w">6</i><i class="n-n">3</i> photos</span></div>
+              <div class="slots">
+                <div class="slot" data-slot="0"><img src="assets/img/photos/film-255-sq.webp" width="360" height="360" alt="" loading="lazy"><span class="print__tag">9:12 AM</span></div>
+                <div class="slot" data-slot="1"><img src="assets/img/photos/film-363-sq.webp" width="360" height="360" alt="" loading="lazy"><span class="print__tag">10:02 AM</span></div>
+                <div class="slot" data-slot="2"><img src="assets/img/photos/film-258-sq.webp" width="360" height="360" alt="" loading="lazy"><span class="print__tag">11:40 AM</span></div>
+                <div class="slot slot--wide" data-slot="3"><img src="assets/img/photos/film-263-sq.webp" width="360" height="360" alt="" loading="lazy"><span class="print__tag">1:30 PM</span></div>
+                <div class="slot slot--wide" data-slot="4"><img src="assets/img/photos/film-367-sq.webp" width="360" height="360" alt="" loading="lazy"><span class="print__tag">6:48 PM</span></div>
+                <div class="slot slot--wide" data-slot="5"><img src="assets/img/photos/film-317-sq.webp" width="360" height="360" alt="" loading="lazy"><span class="print__tag">7:20 PM</span></div>
+              </div>
+            </div>
+            <div class="dateblock">
+              <div class="dateblock__head"><b>Saturday, May 16, 2026</b><span><i class="n-w">6</i><i class="n-n">3</i> photos</span></div>
+              <div class="slots">
+                <div class="slot" data-slot="6"><img src="assets/img/photos/digital-1897-sq.webp" width="360" height="360" alt="" loading="lazy"><span class="print__tag">8:05 AM</span></div>
+                <div class="slot" data-slot="7"><img src="assets/img/photos/film-334-sq.webp" width="360" height="360" alt="" loading="lazy"><span class="print__tag">10:30 AM</span></div>
+                <div class="slot" data-slot="8"><img src="assets/img/photos/film-40-sq.webp" width="360" height="360" alt="" loading="lazy"><span class="print__tag">1:10 PM</span></div>
+                <div class="slot slot--wide" data-slot="9"><img src="assets/img/photos/digital-2396-sq.webp" width="360" height="360" alt="" loading="lazy"><span class="print__tag">3:22 PM</span></div>
+                <div class="slot slot--wide" data-slot="10"><img src="assets/img/photos/film-300-sq.webp" width="360" height="360" alt="" loading="lazy"><span class="print__tag">4:15 PM</span></div>
+                <div class="slot slot--wide" data-slot="11"><img src="assets/img/photos/film-42-sq.webp" width="360" height="360" alt="" loading="lazy"><span class="print__tag">5:48 PM</span></div>
+              </div>
+            </div>
+            <p class="win__empty">No undated photos left</p>
+            <p class="win__status"><span><i class="n-w">12</i><i class="n-n">6</i> photos · 2 days</span><b>All dated and located</b></p>
+          </div>
+          <aside class="insp hero__insp">
+            <div class="insp__actions"><span class="pill pill--go">Apply</span><span class="pill">Undo</span></div>
+            <h5>Date &amp; Time</h5>
+            <div class="row"><label>Date</label><span class="field">03/15/2026</span></div>
+            <div class="row"><label>Time</label><span class="field">9:12 AM</span></div>
+            <div class="row"><label>Zone</label><span class="field field--select">US Pacific</span></div>
+            <h5>Camera Details</h5>
+            <div class="row"><label>Body</label><span class="field field--select">Nikon FM2</span></div>
+            <div class="row"><label>Film</label><span class="field field--select">Kodak Gold 200</span></div>
+            <h5>Location</h5>
+            <div class="minimap"><img src="assets/img/map-stinson.webp" width="1600" height="960" alt="" loading="lazy"><i></i></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ───────────── Metadata flow ───────────── -->
+<section class="band band--dark flow" id="features" data-flow>
+  <div class="wrap">
+    <h2 class="headline">Wrangle and Write the <span>Metadata That Matters</span></h2>
+
+    <div class="flow__diagram">
+      <ul class="flow__chips">
+        <li class="chip is-active" data-flow-chip><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Date &amp; Time</li>
+        <li class="chip" data-flow-chip><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Geolocation</li>
+        <li class="chip" data-flow-chip><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg>Camera</li>
+        <li class="chip" data-flow-chip><svg class="icon" aria-hidden="true"><use href="#i-film"/></svg>Film</li>
+      </ul>
+
+      <svg class="flow__wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path class="wire is-active" data-flow-wire d="M0 12.5C55 12.5 45 50 100 50"/>
+        <path class="wire" data-flow-wire d="M0 37.5C50 37.5 55 50 100 50"/>
+        <path class="wire" data-flow-wire d="M0 62.5C50 62.5 55 50 100 50"/>
+        <path class="wire" data-flow-wire d="M0 87.5C55 87.5 45 50 100 50"/>
+      </svg>
+
+      <div class="flow__app">
+        <img src="assets/img/icon-512.webp" width="512" height="512" alt="Backstamp app icon" loading="lazy">
+      </div>
+
+      <div class="flow__arrow" aria-hidden="true"><i></i></div>
+
+      <figure class="flow__photo">
+        <div class="flow__print">
+          <img src="assets/img/photos/film-56.webp" width="960" height="660" alt="A film photograph of a packrafter paddling beneath a glacier" loading="lazy">
+          <svg class="stamp" viewBox="0 0 200 200" aria-hidden="true">
+            <defs>
+              <path id="stamp-top" d="M38 122.6A66 66 0 1 1 162 122.6"/>
+              <path id="stamp-bottom" d="M100 100m-80 0a80 80 0 0 0 160 0"/>
+            </defs>
+            <circle cx="100" cy="100" r="94" fill="#131A16" fill-opacity=".86" stroke="currentColor" stroke-width="6"/>
+            <circle cx="100" cy="100" r="54" fill="none" stroke="currentColor" stroke-width="2.5"/>
+            <text font-size="21" font-weight="700" letter-spacing="3.5"><textPath href="#stamp-top" startOffset="50%" text-anchor="middle">BACKSTAMP</textPath></text>
+            <text font-size="17" font-weight="700" letter-spacing="2"><textPath href="#stamp-bottom" startOffset="50%" text-anchor="middle">FM2 · GOLD 200</textPath></text>
+            <text x="100" y="97" text-anchor="middle" font-size="25" font-weight="700" letter-spacing="1">MAY 18</text>
+            <text x="100" y="123" text-anchor="middle" font-size="21" font-weight="600" letter-spacing="3">2026</text>
+          </svg>
+        </div>
+        <figcaption class="exif">
+          <span class="exif__row is-active" data-flow-row><b>DateTimeOriginal</b><i>2026:05:18 14:32:07−08:00</i></span>
+          <span class="exif__row" data-flow-row><b>GPSPosition</b><i>61.1043° N, 146.2721° W</i></span>
+          <span class="exif__row" data-flow-row><b>Camera</b><i>Nikon FM2 · 50mm f/1.8</i></span>
+          <span class="exif__row" data-flow-row><b>Film</b><i>Kodak Gold 200</i></span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Time-stamping ───────────── -->
+<section class="feature" id="timestamping">
+  <div class="wrap">
+    <header class="feature__head">
+      <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Date &amp; time</p>
+      <h2 class="h2">Simple Time-stamping</h2>
+      <p class="lede">Quickly set your film scans to the right date, time, and timezone. Never lose your scans in your timeline again.</p>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Time-stamping features" data-tabs>
+      <button class="tab" role="tab" type="button" id="tab-dnd" aria-controls="demo-time" aria-selected="true" data-demo="dnd">
+        <span class="tab__title">Drag and Drop</span>
+        <span class="tab__desc">Intuitively order and date your photos.</span>
+        <span class="tab__bar"><i></i></span>
+      </button>
+      <button class="tab" role="tab" type="button" id="tab-tween" aria-controls="demo-time" aria-selected="false" tabindex="-1" data-demo="tween">
+        <span class="tab__title">Tweening &amp; Cloning</span>
+        <span class="tab__desc">Instantly copy or interpolate metadata between photos.</span>
+        <span class="tab__bar"><i></i></span>
+      </button>
+      <button class="tab" role="tab" type="button" id="tab-tz" aria-controls="demo-time" aria-selected="false" tabindex="-1" data-demo="tz">
+        <span class="tab__title">Easy Timezones</span>
+        <span class="tab__desc">Set and manage timezones to get metadata just right.</span>
+        <span class="tab__bar"><i></i></span>
+      </button>
+    </div>
+
+    <div class="demo demo--sage" id="demo-time" role="tabpanel" aria-labelledby="tab-dnd" data-demo-panel>
+      <div class="demo__stage" data-stage aria-hidden="true"></div>
+      <div class="demo__bar">
+        <p class="demo__caption" data-caption></p>
+        <button class="demo__ctl" type="button" data-toggle aria-label="Pause animation"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Geotagging ───────────── -->
+<section class="feature feature--alt" id="geotagging">
+  <div class="wrap">
+    <header class="feature__head">
+      <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Location</p>
+      <h2 class="h2">Intelligent Geotagging</h2>
+      <p class="lede">Set locations on your photos with ease.</p>
+    </header>
+
+    <div class="tabs tabs--2" role="tablist" aria-label="Geotagging features" data-tabs>
+      <button class="tab" role="tab" type="button" id="tab-search" aria-controls="demo-geo" aria-selected="true" data-demo="search">
+        <span class="tab__title">Map-based Search</span>
+        <span class="tab__desc">Locate photos right on the map with location look-up.</span>
+        <span class="tab__bar"><i></i></span>
+      </button>
+      <button class="tab" role="tab" type="button" id="tab-gpx" aria-controls="demo-geo" aria-selected="false" tabindex="-1" data-demo="gpx">
+        <span class="tab__title">Snap-To GPX</span>
+        <span class="tab__desc">Import GPX tracks to pin locations based on time.</span>
+        <span class="tab__bar"><i></i></span>
+      </button>
+    </div>
+
+    <div class="demo demo--sky" id="demo-geo" role="tabpanel" aria-labelledby="tab-search" data-demo-panel>
+      <div class="demo__stage" data-stage aria-hidden="true"></div>
+      <div class="demo__bar">
+        <p class="demo__caption" data-caption></p>
+        <button class="demo__ctl" type="button" data-toggle aria-label="Pause animation"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Film ───────────── -->
+<section class="feature" id="film">
+  <div class="wrap">
+    <header class="feature__head">
+      <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-film"/></svg>Camera &amp; film</p>
+      <h2 class="h2">Metadata for Film</h2>
+      <p class="lede">Record your film stock and camera model for easy search and filtering.</p>
+    </header>
+
+    <div class="demo demo--canvas filmdemo" data-film>
+      <div class="filmdemo__inner">
+        <aside class="insp filmdemo__insp">
+          <h5>Camera Details</h5>
+          <div class="row"><label>Make</label><span class="field field--select" data-f="make">Nikon</span></div>
+          <div class="row"><label>Model</label><span class="field field--select" data-f="model">FM2</span></div>
+          <div class="row"><label>Lens</label><span class="field field--select" data-f="lens">50mm f/1.8</span></div>
+          <div class="row"><label>Film vendor</label><span class="field field--select" data-f="vendor">Kodak</span></div>
+          <div class="row"><label>Film type</label><span class="field field--select" data-f="stock">Gold 200</span></div>
+        </aside>
+        <div class="filmdemo__main">
+          <div class="filters" role="group" aria-label="Filter photos by camera and film">
+            <button class="filter" type="button" aria-pressed="true" data-filter="gold">Kodak Gold 200 <b>5</b></button>
+            <button class="filter" type="button" aria-pressed="false" data-filter="hp5">Ilford HP5 Plus <b>5</b></button>
+            <button class="filter" type="button" aria-pressed="false" data-filter="r5">Canon EOS R5 <b>2</b></button>
+            <button class="filter" type="button" aria-pressed="false" data-filter="all">All photos <b>12</b></button>
+          </div>
+          <div class="filmgrid" data-filmgrid aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Workflow ───────────── -->
+<section class="feature feature--alt" id="workflow">
+  <div class="wrap">
+    <header class="feature__head">
+      <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-loop"/></svg>Workflow</p>
+      <h2 class="h2">Fits Your Workflow</h2>
+      <p class="lede">Integrate Backstamp directly into your existing workflow.</p>
+    </header>
+
+    <div class="cards">
+      <article class="card">
+        <div class="card__visual tree" aria-hidden="true">
+          <div class="tree__panel">
+            <p class="tree__hint">Drop a folder to import</p>
+            <p class="tree__row " style="--i:0"><svg class="icon"><use href="#i-folder"/></svg>Scans<span>342</span></p>
+            <p class="tree__row in1" style="--i:1"><svg class="icon"><use href="#i-folder"/></svg>2026-03 Marin<span>36</span></p>
+            <p class="tree__row in1" style="--i:2"><svg class="icon"><use href="#i-folder"/></svg>2026-05 Kerala<span>144</span></p>
+            <p class="tree__row in2" style="--i:3"><svg class="icon"><use href="#i-folder"/></svg>Roll 01 · Gold 200<span>72</span></p>
+            <p class="tree__row in2" style="--i:4"><svg class="icon"><use href="#i-folder"/></svg>Roll 02 · HP5 Plus<span>72</span></p>
+            <p class="tree__row in1" style="--i:5"><svg class="icon"><use href="#i-folder"/></svg>2026-06 Alaska<span>162</span></p>
+            <div class="progress" style="--i:6"><span>Importing photos</span><i><b></b></i></div>
+          </div>
+          <div class="tree__drag"><svg class="icon"><use href="#i-folder"/></svg>Scans<svg class="tree__cursor" viewBox="0 0 24 24"><use href="#i-cursor"/></svg></div>
+        </div>
+        <h3 class="h4">Bulk File Management</h3>
+        <p>Import entire directories of photos to rapidly manage nested libraries.</p>
+      </article>
+
+      <article class="card">
+        <div class="card__visual trip" aria-hidden="true">
+          <div class="trip__node"><span class="tile tile--lr">Lr</span><small>Lightroom</small></div>
+          <div class="trip__legs">
+            <p><span>Save Metadata to Files</span><i class="leg leg--out"></i></p>
+            <p><i class="leg leg--back"></i><span>Read Metadata from Files</span></p>
+          </div>
+          <div class="trip__node"><img class="tile" src="assets/img/icon-256.webp" width="256" height="256" alt="" loading="lazy"><small>Backstamp</small></div>
+        </div>
+        <h3 class="h4">Lightroom Integration</h3>
+        <p>Write metadata out of Lightroom to work in Backstamp and then write it back in when you’re done.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Trust ───────────── -->
+<section class="band band--dark trust" id="trust">
+  <div class="wrap">
+    <h2 class="headline headline--sm">Built to be trusted <span>with your originals.</span></h2>
+    <ul class="tiles">
+      <li class="tile-card">
+        <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+        <h3>Your RAWs are never touched</h3>
+        <p>RAW metadata goes to an XMP sidecar beside the original. JPEG, TIFF and HEIC are written atomically.</p>
+      </li>
+      <li class="tile-card">
+        <svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg>
+        <h3>Apply when you’re ready</h3>
+        <p>Nothing is written to disk until you choose Apply, and you can roll changes back if you make a mistake.</p>
+      </li>
+      <li class="tile-card">
+        <svg class="icon" aria-hidden="true"><use href="#i-tool"/></svg>
+        <h3>ExifTool under the hood</h3>
+        <p>The industry-standard metadata tool does the writing, so every other app reads your changes correctly.</p>
+      </li>
+    </ul>
+    <p class="formats"><span>Reads &amp; writes</span> JPEG · TIFF · HEIC · DNG · CR3 · CR2 · NEF · ARW · RAF · ORF · RW2 · PEF <span>and tracks from</span> GPX</p>
+  </div>
+</section>
+
+<!-- ───────────── More on GitHub ───────────── -->
+<section class="feature more" id="github">
+  <div class="wrap more__inner">
+    <h2 class="h2">Detailed documentation is on GitHub</h2>
+    <a class="btn btn--ghost btn--lg" href="https://github.com/ahadik/backstamp#readme" rel="noopener">
+      <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+      <span>View on GitHub</span>
+    </a>
+  </div>
+</section>
+
+<!-- ───────────── Closing CTA ───────────── -->
+<section class="cta" id="download">
+  <img class="cta__bg" src="assets/img/cta-bg.webp" width="2400" height="1601" alt="" loading="lazy">
+  <div class="wrap cta__inner">
+    <span class="cta__icon"><img src="assets/img/icon-256.webp" width="256" height="256" alt="" loading="lazy"></span>
+    <h2 class="headline">Bring order to the chaos.</h2>
+    <a class="btn btn--primary btn--lg" data-download href="https://github.com/ahadik/backstamp/releases/latest">
+      <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+      <span>Download for macOS</span>
+    </a>
+    <p class="meta">Free · macOS 15+ · Apple Silicon<span data-version></span></p>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <a class="brand" href="#top"><img src="assets/img/icon-64.png" width="28" height="28" alt=""><span>Backstamp</span></a>
+    <nav aria-label="Footer">
+      <a href="https://github.com/ahadik/backstamp" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+      <a href="https://github.com/ahadik/backstamp/releases" rel="noopener">Releases</a>
+      <a href="https://github.com/ahadik/backstamp/issues" rel="noopener">Report an issue</a>
+    </nav>
+    <p class="footer__note">Photo metadata for macOS.</p>
+  </div>
+</footer>
+
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>
