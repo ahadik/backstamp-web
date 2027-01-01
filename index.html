@@ -48,6 +48,18 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
 }
 </script>
+<!-- Google tag (GTM-TBGDR278). Loads only on the live site, so local previews don't count as visits. -->
+<script>
+  if (/(^|\.)backstamp\.app$/.test(location.hostname)) {
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    var gt = document.createElement('script');
+    gt.async = true;
+    gt.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-TBGDR278';
+    document.head.appendChild(gt);
+  }
+</script>
 </head>
 <body>
 

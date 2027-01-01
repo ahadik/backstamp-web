@@ -4,6 +4,7 @@
 #
 #   infra/deploy.sh          infrastructure + site
 #   infra/deploy.sh site     site files only (skip the stack update)
+#   infra/deploy.sh infra    infrastructure only (skip the upload)
 #
 # Uses the "admin" AWS profile unless AWS_PROFILE is set. Run `aws sso login
 # --profile admin` first if the session has expired.
@@ -24,6 +25,8 @@ if [[ "${1:-}" != "site" ]]; then
   aws cloudformation deploy --stack-name "$STACK" --template-file infra/site.yml \
     --parameter-overrides "DomainName=$DOMAIN" "HostedZoneId=$ZONE" --no-fail-on-empty-changeset
 fi
+
+[[ "${1:-}" == "infra" ]] && { echo "Stack updated. Site files not uploaded."; exit 0; }
 
 out() { aws cloudformation describe-stacks --stack-name "$STACK" \
   --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }

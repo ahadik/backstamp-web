@@ -156,6 +156,12 @@ Resources:
         - Name: !Sub 'www.${DomainName}'
           Type: AAAA
           AliasTarget: { DNSName: !GetAtt Distribution.DomainName, HostedZoneId: Z2FDTNDATAQYW2 }
+        # Ownership proof for Google Search Console. Add further apex TXT values to this list.
+        - Name: !Ref DomainName
+          Type: TXT
+          TTL: '300'
+          ResourceRecords:
+            - '"google-site-verification=6bylaqR-u-C1HvP-PZOSferwCZIl06RYN-FTtBhSCAs"'
 
 Outputs:
   BucketName:
